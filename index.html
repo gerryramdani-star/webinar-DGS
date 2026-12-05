@@ -43,64 +43,47 @@
     };
   </script>
 
-  <!-- Meta Pixel & Google Analytics 4 Config (Production Ready) -->
-  <script>
-    window.ANALYTICS_CONFIG = {
-      demoMode: false,
-      webhookUrl: 'https://script.google.com/macros/s/AKfycbzJlYYvMfyM8aZBGwxO_qeT7xgRz7RqhMS17scjq6_Y5fZmjNmI1jaCg6GjeYLVUING/exec',
-      metaPixelId: '1415835956401121', // Ganti dengan 15-16 digit ID Meta Pixel Anda
-      ga4MeasurementId: '' // Opsional: isi ID GA4 (G-XXXXXXXXXX) Anda di sini
-    };
+  <!-- Meta Pixel & Google Analytics 4 Config -->
+<script>
+  window.ANALYTICS_CONFIG = {
+    demoMode: false,
+    webhookUrl: 'https://script.google.com/macros/s/AKfycbzJlYYvMfyM8aZBGwxO_qeT7xgRz7RqhMS17scjq6_Y5fZmjNmI1jaCg6GjeYLVUING/exec',
+    metaPixelId: '1415835956401121', // Contoh: '104928374651928' (hanya angka)
+    ga4MeasurementId: ''
+  };
 
-    function generateEventId(prefix = 'evt') {
-      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-    }
-
-    function trackConversionEvent(eventName, payload = {}, customEventId = null) {
-      const eventId = customEventId || generateEventId(eventName.toLowerCase());
-      const hasValidPixel = Boolean(window.ANALYTICS_CONFIG.metaPixelId) && window.ANALYTICS_CONFIG.metaPixelId !== 'ISI_PIXEL_ID_ANDA';
-
-      console.info(`[Analytics Event Triggered]: ${eventName} (eventID: ${eventId})`, payload);
-
-      if (typeof window.fbq === 'function' && hasValidPixel) {
+  function trackConversionEvent(eventName, payload = {}, eventId = null) {
+    console.info(`[Analytics Event Triggered]: ${eventName}`, payload);
+    if (typeof window.fbq === 'function' && window.ANALYTICS_CONFIG.metaPixelId) {
+      if (eventId) {
         window.fbq('track', eventName, payload, { eventID: eventId });
-      }
-      if (typeof window.gtag === 'function' && window.ANALYTICS_CONFIG.ga4MeasurementId) {
-        window.gtag('event', eventName, { ...payload, event_id: eventId });
-      }
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: eventName,
-        event_id: eventId,
-        ...payload
-      });
-    }
-  </script>
-
-  <!-- Meta Pixel Base Code -->
-  <script>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-
-    (function initMetaPixel() {
-      const pixelId = window.ANALYTICS_CONFIG && window.ANALYTICS_CONFIG.metaPixelId;
-      if (pixelId && pixelId !== '1415835956401121') {
-        const pageViewEventId = generateEventId('pv');
-        fbq('init', pixelId);
-        fbq('track', 'PageView', {}, { eventID: pageViewEventId });
-        console.info(`[Meta Pixel Initialized]: ID ${pixelId} | PageView (eventID: ${pageViewEventId})`);
       } else {
-        console.warn('[Meta Pixel]: Masukkan ID Meta Pixel Anda pada window.ANALYTICS_CONFIG.metaPixelId untuk mengaktifkan tracking.');
+        window.fbq('track', eventName, payload);
       }
-    })();
-  </script>
-  <!-- End Meta Pixel Base Code -->
+    }
+    if (typeof window.gtag === 'function' && window.ANALYTICS_CONFIG.ga4MeasurementId) {
+      window.gtag('event', eventName, payload);
+    }
+  }
+</script>
+
+<!-- Meta Pixel Base Code -->
+<script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+
+  if (window.ANALYTICS_CONFIG.metaPixelId) {
+    const pageViewId = `pv_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    fbq('init', window.ANALYTICS_CONFIG.metaPixelId);
+    fbq('track', 'PageView', {}, { eventID: pageViewId });
+  }
+</script>
 
   <style>
     :root {
