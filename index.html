@@ -1266,29 +1266,38 @@
         modalBackdrop.addEventListener('click', closeRegistrationModal);
 
         // Tracking Event 'Lead' saat tombol 'Join Grup Webinar' diklik
-        const joinWaGroupBtn = document.getElementById('join-wa-group-btn');
-        if (joinWaGroupBtn) {
-          joinWaGroupBtn.addEventListener('click', () => {
-            const storageKey = 'lk_lead_wa_tracked_2027';
-            if (sessionStorage.getItem(storageKey)) {
-              console.info('[Lead Tracking]: Event Lead sudah tercatat sebelumnya pada sesi ini.');
-              return;
-            }
+      const joinWaGroupBtn = document.getElementById('join-wa-group-btn');
+      let lastLeadClickTime = 0;
 
-            const eventId = generateEventId('lead_wa');
-            const eventPayload = {
-              content_name: 'Digital Growth Strategy 2027 - Grup WhatsApp',
-              content_category: 'Webinar Registration',
-              source: leadSource
-            };
+      if (joinWaGroupBtn) {
+        joinWaGroupBtn.addEventListener('click', () => {
+          const now = Date.now();
+          // Mencegah double-click dalam 3 detik, namun tetap aman untuk pengujian berulang
+          if (now - lastLeadClickTime < 3000) return;
+          lastLeadClickTime = now;
 
-            if (typeof window.trackConversionEvent === 'function') {
-              window.trackConversionEvent('Lead', eventPayload, eventId);
-            }
+          const eventId = `lead_wa_${now}_${Math.random().toString(36).substring(2, 8)}`;
+          const eventPayload = {
+            content_name: 'Digital Growth Strategy 2027 - Grup WhatsApp',
+            content_category: 'Webinar Registration',
+            source: leadSource
+          };
 
-            sessionStorage.setItem(storageKey, eventId);
-          });
-        }
+          if (typeof window.fbq === 'function') {
+            window.fbq('track', 'Lead', eventPayload, { eventID: eventId });
+          }
+
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', 'Lead', {
+              event_category: 'Webinar',
+              event_label: 'Join Grup Webinar',
+              cta_source: leadSource
+            });
+          }
+
+          console.info(`[Lead Event Triggered]: Lead (eventID: ${eventId})`, eventPayload);
+        });
+      }
 
         // Privacy Modal Controls
         const privacyModal = document.getElementById('privacy-modal');
