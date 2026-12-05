@@ -668,7 +668,7 @@
             </ul>
 
             <p class="text-base text-textSecondary leading-relaxed">
-              Berpengalaman membantu berbagai perusahaan mengembangkan strategi branding, digital marketing, creative production dan digital advertising.
+              Berpengalaman membantu berbagai perusahaan mengembangkan strategi branding, digital marketing, creative  dan digital advertising.
             </p>
           </div>
 
@@ -1441,35 +1441,44 @@
             const isProductionReady = !config.demoMode && Boolean(config.webhookUrl);
 
             if (isProductionReady) {
-              const response = await fetch(config.webhookUrl, {
-                method: 'POST',
-                redirect: 'follow',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload)
-              });
+            const response = await fetch(config.webhookUrl.trim(), {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
 
-              if (!response.ok) {
-                throw new Error('Webhook response was not OK');
-              }
-
-              const regEventId = generateEventId('reg');
-              if (typeof window.trackConversionEvent === 'function') {
-                window.trackConversionEvent('CompleteRegistration', {
-                  content_name: 'Digital Growth Strategy 2027',
-                  status: 'registered',
-                  source: leadSource
-                }, regEventId);
-              }
-
-              productionConfirmation.classList.remove('hidden');
-              demoConfirmation.classList.add('hidden');
-            } else {
-              await new Promise((resolve) => setTimeout(resolve, 600));
-              console.info('[Demo Mode Payload Ready for Webhook]:', payload);
-
-              demoConfirmation.classList.remove('hidden');
-              productionConfirmation.classList.add('hidden');
+            if (!response.ok) {
+              throw new Error(`HTTP error ${response.status}`);
             }
+
+            // Baca sebagai teks terlebih dahulu agar aman terhadap 302 redirect Apps Script
+            const rawText = await response.text();
+            let result = { status: 'success' };
+            try {
+              result = JSON.parse(rawText);
+            } catch (_) {
+              if (rawText.includes('Exception:') || rawText.includes('TypeError:')) {
+                throw new Error('Apps Script runtime error');
+              }
+            }
+
+            if (result.status && result.status !== 'success') {
+              throw new Error(result.message || 'Gagal menyimpan data di Spreadsheet');
+            }
+
+            if (typeof window.trackConversionEvent === 'function') {
+              const regEventId = `reg_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+              window.trackConversionEvent('CompleteRegistration', {
+                content_name: 'Digital Growth Strategy 2027',
+                status: 'registered',
+                source: leadSource
+              }, regEventId);
+            }
+
+            productionConfirmation.classList.remove('hidden');
+            demoConfirmation.classList.add('hidden');
+          }
 
             // Render submitted details safely
             submittedSummary.innerHTML = '';
